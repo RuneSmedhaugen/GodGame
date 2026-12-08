@@ -1,0 +1,216 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/rts_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/simulation_clock.gd" id="3_clock"]
+[ext_resource type="Script" path="res://scripts/debug_panel.gd" id="4_debug"]
+[ext_resource type="Script" path="res://scripts/camp_view.gd" id="5_camp"]
+[ext_resource type="Script" path="res://scripts/neighbor_panel.gd" id="6_neighbor_panel"]
+[ext_resource type="PackedScene" path="res://scenes/chronicle.tscn" id="7_chronicle"]
+[ext_resource type="PackedScene" path="res://scenes/scenario_hud.tscn" id="8_scenario"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_terrain"]
+size = Vector2(120, 120)
+subdivide_width = 48
+subdivide_depth = 48
+
+[sub_resource type="StandardMaterial3D" id="Material_terrain"]
+albedo_color = Color(0.31, 0.48, 0.32, 1)
+roughness = 1.0
+
+[node name="GodGame" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="Terrain" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_terrain")
+surface_material_override/0 = SubResource("Material_terrain")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.785398, -0.523599, 0)
+light_color = Color(1, 0.91, 0.76, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_camera")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 18, 24)
+rotation = Vector3(-0.610865, 0, 0)
+current = true
+fov = 52.0
+
+[node name="SimulationClock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_clock")
+
+[node name="Camp" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_camp")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="DebugPanel" type="PanelContainer" parent="HUD"]
+visible = false
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 440.0
+offset_bottom = -70.0
+script = ExtResource("4_debug")
+
+[node name="Margin" type="MarginContainer" parent="HUD/DebugPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="HUD/DebugPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "GODGAME  /  WORLD DEBUG"
+
+[node name="ClockLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+text = "Day 1  ·  06:00"
+
+[node name="SpeedLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+text = "Simulation: 1×"
+
+[node name="WeatherLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.59, 1)
+
+[node name="CampSummary" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+
+[node name="GardenLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.77, 0.94, 0.63, 1)
+
+[node name="ReplenishButton" type="Button" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+focus_mode = 0
+text = "Replenish nearby berry patch"
+
+[node name="RainButton" type="Button" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+focus_mode = 0
+text = "Bring rain to far patch"
+
+[node name="MiracleLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+text = "No miracles yet"
+
+[node name="PauseRegrowth" type="CheckBox" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+focus_mode = 0
+text = "Pause nearby berry regrowth"
+
+[node name="VillagerScroll" type="ScrollContainer" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_force_pass_scroll_events = false
+horizontal_scroll_mode = 0
+
+[node name="CampLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack/VillagerScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="HelpLabel" type="Label" parent="HUD/DebugPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.79, 1)
+text = "WASD move · Right drag look · Wheel zoom
+Space pause · 1/2/3 speed"
+
+[node name="NeighborPanel" type="PanelContainer" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -362.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 200.0
+grow_horizontal = 0
+script = ExtResource("6_neighbor_panel")
+
+[node name="Margin" type="MarginContainer" parent="HUD/NeighborPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="HUD/NeighborPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="HUD/NeighborPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Neighbor camp"
+
+[node name="Supplies" type="Label" parent="HUD/NeighborPanel/Margin/Stack"]
+layout_mode = 2
+
+[node name="Residents" type="Label" parent="HUD/NeighborPanel/Margin/Stack"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="HUD/NeighborPanel/Margin/Stack"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.59, 1)
+
+[node name="AidStatus" type="Label" parent="HUD/NeighborPanel/Margin/Stack"]
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.65, 0.92, 0.83, 1)
+
+[node name="Decision" type="HBoxContainer" parent="HUD/NeighborPanel/Margin/Stack"]
+visible = false
+layout_mode = 2
+
+[node name="Share" type="Button" parent="HUD/NeighborPanel/Margin/Stack/Decision"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="Keep" type="Button" parent="HUD/NeighborPanel/Margin/Stack/Decision"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Keep food"
+
+[node name="Views" type="HBoxContainer" parent="HUD/NeighborPanel/Margin/Stack"]
+layout_mode = 2
+
+[node name="Home" type="Button" parent="HUD/NeighborPanel/Margin/Stack/Views"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "View home"
+
+[node name="Neighbor" type="Button" parent="HUD/NeighborPanel/Margin/Stack/Views"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "View neighbors"
+
+[node name="Chronicle" parent="HUD" instance=ExtResource("7_chronicle")]
+camp_path = NodePath("../../Camp")
+clock_path = NodePath("../../SimulationClock")
+
+[node name="ScenarioHUD" parent="HUD" instance=ExtResource("8_scenario")]
+camp_path = NodePath("../../Camp")
+clock_path = NodePath("../../SimulationClock")
+debug_panel_path = NodePath("../DebugPanel")
+camera_path = NodePath("../../CameraRig")

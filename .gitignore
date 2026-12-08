@@ -1,0 +1,13 @@
+# Godot editor and import cache
+.godot/
+
+# Exported builds
+/builds/
+/export.cfg
+/export_presets.cfg
+
+# IDE and OS files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
